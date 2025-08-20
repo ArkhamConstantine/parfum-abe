@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PARFUM ABE — Perfumes Premium a Precios Reducidos</title>
+
+  <!-- Tipografías -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------------- Global ---------------- */
+    :root{
+      --bg:#0b0b0b;
+      --panel:#0f0f0f;
+      --accent:#d4af37; /* dorado */
+      --muted:#9b9b9b;
+      --text:#f6f1ea;
+      --card-radius:12px;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background:linear-gradient(180deg,#070707 0%, #0b0b0b 100%);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    a{color:inherit; text-decoration:none}
+
+    /* ---------------- Hero (imagen rectangular encima) ---------------- */
+    .hero {
+      width:100%;
+      display:block;
+      object-fit:cover;
+      height: 420px; /* se adapta en responsive */
+    }
+    @media (max-width:900px){ .hero{ height:300px } }
+    @media (max-width:520px){ .hero{ height:220px } }
+
+    /* ---------------- Header ---------------- */
+    header.site-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));
+      position:sticky;
+      top:0;
+      z-index:60;
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(4px);
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand img.logo {
+      width:140px; height:auto;
+    }
+    nav.main-nav a {
+      margin:0 10px;
+      font-weight:600;
+      color:var(--text);
+    }
+
+    .header-right{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .social-icon { width:34px; height:34px; display:inline-block; }
+    .cart-btn {
+      position:relative;
+      width:44px; height:44px;
+      display:grid; place-items:center;
+      border-radius:10px;
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,0.03);
+      cursor:pointer;
+    }
+    .cart-count{
+      position:absolute;
+      right:-6px; top:-6px;
+      background:var(--accent);
+      color:#000;
+      font-weight:700;
+      font-size:12px;
+      padding:4px 7px;
+      border-radius:999px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    /* ---------------- Carousel banners ---------------- */
+    .carousel {
+      margin:20px auto;
+      max-width:1200px;
+      position:relative;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    }
+    .carousel img { width:100%; display:block; height:360px; object-fit:cover; }
+    .carousel .controls {
+      position:absolute; left:12px; right:12px; top:calc(50% - 20px);
+      display:flex; justify-content:space-between; pointer-events:none;
+    }
+    .carousel .controls button {
+      pointer-events:all; background:rgba(0,0,0,0.45);
+      color:var(--text); border:1px solid rgba(255,215,0,0.12);
+      padding:8px 12px; border-radius:8px; cursor:pointer;
+    }
+
+    /* ---------------- Catalogo (grid de productos) ---------------- */
+    .container{ max-width:1200px; margin:28px auto; padding:0 18px; }
+    .section-title { font-family:"Playfair Display", serif; font-size:1.6rem; color:var(--text); margin:6px 0 14px; }
+    .grid-products {
+      display:grid;
+      gap:18px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width:1100px){ .grid-products{ grid-template-columns: repeat(3,1fr);} }
+    @media (max-width:760px){ .grid-products{ grid-template-columns: repeat(2,1fr);} }
+    @media (max-width:460px){ .grid-products{ grid-template-columns: 1fr;} }
+
+    .product-card{
+      background:var(--panel);
+      border-radius:12px;
+      padding:12px;
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex; flex-direction:column; gap:10px;
+      align-items:center;
+      text-align:center;
+    }
+    .product-card img{ width:100%; height:220px; object-fit:contain; background:#070707; border-radius:8px; }
+    .product-card h3{ margin:6px 0 0; font-family:"Playfair Display", serif; font-size:1.05rem; }
+    .price { color:var(--accent); font-weight:700; margin-top:6px; }
+    .btns { display:flex; gap:8px; width:100%; }
+    .btn { flex:1; padding:8px 10px; border-radius:8px; cursor:pointer; border:0; font-weight:600; }
+    .btn-add { background: linear-gradient(90deg,#111,#222); color:var(--text); border:1px solid rgba(255,255,255,0.04); }
+    .btn-whats { background:var(--accent); color:#000; box-shadow:0 6px 18px rgba(212,175,55,0.12); }
+
+    /* ---------------- Cart drawer ---------------- */
+    .cart-drawer {
+      position:fixed; right:18px; top:72px; width:340px; max-height:70vh; overflow:auto;
+      background:linear-gradient(180deg, rgba(18,18,18,0.95), rgba(12,12,12,0.95));
+      border-radius:12px; padding:12px; box-shadow:0 20px 50px rgba(0,0,0,0.7);
+      border:1px solid rgba(255,255,255,0.04); display:none; z-index:120;
+    }
+    .cart-drawer h4{ margin:0 0 6px; font-family:"Playfair Display", serif }
+    .cart-item { display:flex; gap:8px; align-items:center; margin:8px 0; }
+    .cart-item img{ width:60px; height:60px; object-fit:cover; border-radius:8px; }
+    .cart-item .info{ flex:1; text-align:left; }
+    .cart-actions { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+
+    /* ---------------- Modal detalle ---------------- */
+    .modal {
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:200;
+      background:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.75));
+      padding:20px;
+    }
+    .modal .box {
+      background:var(--panel); max-width:900px; width:100%; border-radius:12px; padding:18px; display:flex; gap:18px;
+      border:1px solid rgba(255,255,255,0.04);
+    }
+    @media (max-width:860px){ .modal .box { flex-direction:column; } }
+    .modal img{ max-width:320px; width:100%; object-fit:contain; border-radius:8px; background:#050505; }
+    .modal h2{ margin:0; font-family:"Playfair Display", serif; }
+    .modal p { color:var(--muted); line-height:1.4; }
+
+    /* ---------------- Videos grid (Reels) ---------------- */
+    .videos-grid {
+      display:grid;
+      gap:18px;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top:18px;
+    }
+    @media (max-width:900px){ .videos-grid{ grid-template-columns: repeat(2,1fr);} }
+    @media (max-width:520px){ .videos-grid{ grid-template-columns:1fr;} }
+
+    .reel {
+      position:relative; border-radius:12px; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03); background:var(--panel); box-shadow:0 12px 28px rgba(0,0,0,0.6);
+      display:flex; flex-direction:column; align-items:stretch;
+    }
+    .reel video, .reel img { width:100%; height:100%; aspect-ratio:9/16; object-fit:cover; display:block; background:#000; }
+    .reel .reel-caption{
+      position:absolute; left:12px; bottom:10px; color:var(--text); font-family:"Playfair Display", serif;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.55));
+      padding:6px 10px; border-radius:8px;
+    }
+    /* controls style */
+    .reel-controls {
+      position:absolute; left:10px; right:10px; bottom:52px; display:flex; gap:8px; align-items:center;
+      background: rgba(0,0,0,0.35); padding:6px; border-radius:10px; backdrop-filter:blur(4px);
+    }
+    .reel .btn { padding:6px 8px; border-radius:8px; font-size:14px; }
+    .reel .vol { flex:1; }
+
+    .logo-cell{ display:grid; place-items:center; padding:14px; }
+    .logo-cell img{ width:60%; height:auto; object-fit:contain; }
+
+    .coming-soon {
+      display:grid; place-items:center; padding:40px; text-align:center; color:var(--muted);
+      font-family:"Playfair Display", serif; font-size:1.05rem;
+    }
+
+    /* ---------------- Footer ---------------- */
+    footer.site-footer{
+      margin-top:40px; padding:28px 18px; background:linear-gradient(180deg,#060606,#0b0b0b);
+      border-top:1px solid rgba(255,255,255,0.02); color:var(--muted);
+    }
+    .footer-inner { max-width:1200px; margin:0 auto; display:flex; gap:20px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+    .footer-left h3{ color:var(--text); font-family:"Playfair Display", serif; margin:0 0 6px; }
+    .team { margin-top:12px; color:var(--text); }
+    .socials-footer img{ width:36px; margin-right:8px; }
+
+    /* small helpers */
+    .muted { color:var(--muted); font-size:0.94rem; }
+    .small { font-size:0.86rem; color:var(--muted); }
+    .center { text-align:center }
+  </style>
+</head>
+<body>
+
+  <!-- HERO: IMAGEN RECTANGULAR encima (usa /img/hero-parfum-abe.webp) -->
+  <img class="hero" src="img/hero-parfum-abe.webp" alt="PARFUM ABE - Perfumes Premium a Precios Reducidos">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="brand">
+      <a href="#home"><img class="logo" src="img/logo-parfum-abe.webp" alt="PARFUM ABE"></a>
+      <nav class="main-nav">
+        <a href="#catalog">CATÁLOGO</a>
+        <a href="#exclusivos">EXCLUSIVOS</a>
+        <a href="#videos">TRAILERS</a>
+        <a href="#contacto">CONTACTO</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <a href="https://wa.me/51957719882?text=Hola" target="_blank"><img class="social-icon" src="img/icon-whatsapp.webp" alt="WhatsApp"></a>
+      <a href="https://www.instagram.com/steve.ac_" target="_blank"><img class="social-icon" src="img/icon-instagram.webp" alt="Instagram"></a>
+      <a href="https://www.tiktok.com/@artemis_woman" target="_blank"><img class="social-icon" src="img/icon-tiktok.webp" alt="TikTok"></a>
+
+      <div class="cart-btn" id="cartBtn" title="Ver carrito">
+        <img src="img/icon-cart.webp" alt="Carrito" style="width:22px; height:22px;">
+        <div class="cart-count" id="cartCount">0</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CAROUSEL BANNERS -->
+  <div class="carousel" id="bannerCarousel" aria-hidden="false">
+    <img id="carouselImage" src="img/banner-home.webp" alt="Banner PARFUM ABE">
+    <div class="controls">
+      <button id="prevBanner" aria-label="Anterior">◀</button>
+      <button id="nextBanner" aria-label="Siguiente">▶</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <section class="container" id="catalog">
+      <h2 class="section-title">CATÁLOGO — PARFUM ABE</h2>
+      <div id="productsGrid" class="grid-products">
+        <!-- Productos se inyectan vía JS desde la lista 'products' -->
+      </div>
+    </section>
+
+    <!-- VIDEOS (Trailers) -->
+    <section class="container" id="videos">
+      <h2 class="section-title">🎬 PROXIMAMENTE...</h2>
+      <p class="small">Explora nuestras fragancias en videos cortos. Haz clic para reproducir y controlar el volumen.</p>
+
+      <div class="videos-grid" id="videosGrid">
+        <!-- 9 celdas: 8 videos (video1..video8.mp4) y ultima celda con logo -->
+        <!-- El HTML se renderiza desde JS para soportar 'próximamente' -->
+      </div>
+    </section>
+  </main>
+
+  <!-- CART DRAWER -->
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-label="Carrito de compras">
+    <h4>Carrito de PARFUM ABE</h4>
+    <div id="cartItems"></div>
+    <div class="cart-actions">
+      <div class="small" id="cartTotal">Total: S/ 0</div>
+      <div>
+        <button id="checkoutBtn" class="btn btn-add">Finalizar compra</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL DETALLE -->
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="box">
+      <img id="modalImg" src="" alt="">
+      <div>
+        <h2 id="modalTitle">Título</h2>
+        <p id="modalPrice" class="price">S/ 0</p>
+        <p id="modalDesc" class="muted">Descripción</p>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button id="modalAdd" class="btn btn-add">Agregar al carrito</button>
+          <a id="modalWhats" class="btn btn-whats" href="#" target="_blank">Comprar por WhatsApp</a>
+          <button onclick="closeModal()" class="btn" style="background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted)">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <h3>PARFUM ABE</h3>
+        <p class="small">Perfumes Premium a Precios Reducidos — Mejor que en la tienda oficial.</p>
+        <p class="muted" style="margin-top:8px">Más de 20 años de experiencia llevando fragancias exclusivas a nuestros clientes.</p>
+
+        <div class="team" style="margin-top:12px">
+          <strong>Integrantes:</strong>
+          <div>Steven · Edson · Gabriel · Alfredo</div>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <div class="socials-footer">
+          <a href="https://wa.me/51957719882?text=Hola" target="_blank"><img src="img/icon-whatsapp.webp" alt="WA"></a>
+          <a href="https://www.instagram.com/steve.ac_" target="_blank"><img src="img/icon-instagram.webp" alt="IG"></a>
+          <a href="https://www.tiktok.com/@artemis_woman" target="_blank"><img src="img/icon-tiktok.webp" alt="TT"></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ================= Product data ================= */
+    const products = [
+      { id:1, name:"Le Male", price:350, image:"img/le-male.webp", desc:"Fragancia icónica masculina con notas de lavanda, menta y vainilla. Fuerza y sensualidad."},
+      { id:2, name:"Ultra Male", price:380, image:"img/ultra-male.webp", desc:"Versión intensa de Le Male: pera, canela y vainilla negra. Para el hombre atrevido."},
+      { id:3, name:"Scandal", price:370, image:"img/scandal.webp", desc:"Femenina y atrevida: miel, gardenia y pachulí. Perfecta para la noche."},
+      { id:4, name:"Scandal Homme", price:360, image:"img/scandal-homme.webp", desc:"Versión masculina: salvia, haba tonka y vetiver. Para el seductor moderno."},
+      { id:5, name:"Classique", price:330, image:"img/classique.webp", desc:"Clásico femenino con rosa, azahar y vainilla. Feminidad poderosa desde 1993."},
+      { id:6, name:"Classique Essence", price:340, image:"img/classique-essence.webp", desc:"Variante más intensa y moderna: jengibre y crema batida."},
+      { id:7, name:"La Belle", price:355, image:"img/la-belle.webp", desc:"Mezcla encantadora de pera, vetiver y vainilla. Seductora y sofisticada."},
+      { id:8, name:"Le Beau", price:345, image:"img/le-beau.webp", desc:"Frescura tropical con coco, haba tonka y bergamota. Ideal para el día."},
+      { id:9, name:"Gaultier Divine", price:365, image:"img/gaultier-divine.webp", desc:"Fragancia marina-floral refinada. Notas de lirio y sal."},
+      { id:10, name:"Fragile", price:300, image:"img/fragile.webp", desc:"Delicada y avainillada. Elegancia clásica."},
+      { id:11, name:"Ma Dame", price:325, image:"img/ma-dame.webp", desc:"Notas frescas de naranja, almizcle y rosa. Rebelde y libre."},
+      { id:12, name:"Gaultier2", price:340, image:"img/gaultier2.webp", desc:"Unisex: ámbar, almizcle y vainilla. Para compartir fragancias."}
+    ];
+
+    /* ========== Render productos ========== */
+    const productsGrid = document.getElementById('productsGrid');
+    function renderProducts(){
+      productsGrid.innerHTML = '';
+      products.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <div class="price">S/ ${p.price}</div>
+          <div style="font-size:0.9rem; color:var(--muted)">${p.desc.substring(0,70)}...</div>
+          <div class="btns">
+            <button class="btn btn-add" onclick="addToCart(${p.id})">Agregar al carrito</button>
+            <a class="btn btn-whats" href="${whatsLink(p)}" target="_blank">Comprar por WhatsApp</a>
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn" style="background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted)" onclick="openDetail(${p.id})">Ver detalle</button>
+          </div>
+        `;
+        productsGrid.appendChild(card);
+      });
+    }
+
+    /* ========== WhatsApp link builder ========= */
+    const WA_NUMBER = '51957719882';
+    function whatsLink(product){
+      const text = encodeURIComponent(`Hola, quiero comprar ${product.name} por S/${product.price} en PARFUM ABE`);
+      return `https://wa.me/${WA_NUMBER}?text=${text}`;
+    }
+
+    /* ========== Carrito (simulado) ========== */
+    let cart = []; // [{id, qty}]
+    const cartCountEl = document.getElementById('cartCount');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    document.getElementById('cartBtn').addEventListener('click', ()=> toggleCart());
+
+    function addToCart(id){
+      const item = cart.find(c=>c.id===id);
+      if(item) item.qty++;
+      else cart.push({id, qty:1});
+      updateCartUI();
+    }
+    function removeFromCart(id){
+      cart = cart.filter(c=>c.id!==id);
+      updateCartUI();
+    }
+    function changeQty(id, delta){
+      const item = cart.find(c=>c.id===id);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty < 1) removeFromCart(id);
+      updateCartUI();
+    }
+    function updateCartUI(){
+      cartCountEl.textContent = cart.reduce((s,i)=>s+i.qty,0);
+      cartItemsEl.innerHTML = '';
+      let total = 0;
+      if(cart.length === 0){
+        cartItemsEl.innerHTML = `<div class="small">Tu carrito está vacío.</div>`;
+      } else {
+        cart.forEach(ci=>{
+          const p = products.find(x=>x.id===ci.id);
+          total += p.price * ci.qty;
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <img src="${p.image}" alt="${p.name}">
+            <div class="info">
+              <div style="font-weight:700">${p.name}</div>
+              <div class="small">S/ ${p.price} x ${ci.qty}</div>
+              <div style="margin-top:6px">
+                <button class="btn" style="padding:4px 8px; margin-right:6px" onclick="changeQty(${p.id}, -1)">-</button>
+                <button class="btn" style="padding:4px 8px" onclick="changeQty(${p.id}, 1)">+</button>
+                <button class="btn" style="padding:4px 8px; margin-left:8px" onclick="removeFromCart(${p.id})">Eliminar</button>
+              </div>
+            </div>
+          `;
+          cartItemsEl.appendChild(div);
+        });
+      }
+      cartTotalEl.textContent = `Total: S/ ${total}`;
+      // show checkout action
+      document.getElementById('checkoutBtn').onclick = ()=> finalizePurchase();
+    }
+
+    function toggleCart(){
+      cartDrawer.style.display = cartDrawer.style.display === 'block' ? 'none' : 'block';
+      updateCartUI();
+    }
+
+    /* ========== Finalizar compra (simulado) ========= */
+    function finalizePurchase(){
+      if(cart.length === 0){
+        alert('Tu carrito está vacío.');
+        return;
+      }
+      // generar texto del pedido
+      let text = 'Hola, quiero comprar:%0A';
+      let total = 0;
+      cart.forEach(ci=>{
+        const p = products.find(x=>x.id===ci.id);
+        text += `${ci.qty} x ${p.name} - S/${p.price*ci.qty}%0A`;
+        total += p.price*ci.qty;
+      });
+      text += `Total: S/${total}%0AEn PARFUM ABE`;
+      const url = `https://wa.me/${WA_NUMBER}?text=${text}`;
+      // abrir WhatsApp para confirmar pedido
+      window.open(url, '_blank');
+    }
+
+    /* ========== Modal detalle ========= */
+    const modal = document.getElementById('productModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalAdd = document.getElementById('modalAdd');
+    const modalWhats = document.getElementById('modalWhats');
+
+    function openDetail(id){
+      const p = products.find(x=>x.id===id);
+      modalImg.src = p.image;
+      modalTitle.textContent = p.name;
+      modalPrice.textContent = `S/ ${p.price}`;
+      modalDesc.textContent = p.desc;
+      modalAdd.onclick = ()=> { addToCart(p.id); closeModal(); };
+      modalWhats.href = whatsLink(p);
+      modalWhats.target = '_blank';
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+    }
+
+    /* ========== Banner carousel simple ========= */
+    const banners = ['img/banner-home.webp','img/banner-exclusivos.webp','img/banner-nuevos.webp'];
+    let idxBanner = 0;
+    const carouselImage = document.getElementById('carouselImage');
+    document.getElementById('prevBanner').addEventListener('click', ()=> { idxBanner = (idxBanner-1+banners.length)%banners.length; updateBanner(); });
+    document.getElementById('nextBanner').addEventListener('click', ()=> { idxBanner = (idxBanner+1)%banners.length; updateBanner(); });
+    function updateBanner(){ carouselImage.src = banners[idxBanner]; }
+    setInterval(()=>{ idxBanner = (idxBanner+1)%banners.length; updateBanner(); }, 6000);
+
+    /* ========== Videos grid (3x3) ========= */
+    // Configuración de las 8 celdas: si un video no está listo, marca data-coming=true en la definición de 'videosList'
+    const videosList = [
+      { id:1, file:'videos/video2.mp4', poster:'img/video1-preview.webp', caption:'Billie Eilish n1 – Trailer', coming:false },
+      { id:2, file:'videos/video1.mp4', poster:'img/video2-preview.webp', caption:'Billie Eilish n2 – Trailer', coming:false },
+      { id:3, file:'videos/video3.mp4', poster:'img/video3-preview.webp', caption:'Billie Eilish n3 – Trailer', coming:false },
+      { id:4, file:'videos/video4.mp4', poster:'img/video4-preview.webp', caption:'Ultra Male – Trailer', coming:false },
+      { id:5, file:'videos/video5.mp4', poster:'img/video5-preview.webp', caption:'Le Male Elixir – Trailer', coming:false },
+      { id:6, file:'videos/video6.mp4', poster:'img/video6-preview.webp', caption:'Sauvage Dior – Trailer', coming:false },
+      { id:7, file:'videos/video7.mp4', poster:'img/video7-preview.webp', caption:'Le Beau Leparfum – Trailer', coming:false  },
+      { id:8, file:'videos/video8.mp4', poster:'img/video8-preview.webp', caption:'Girl Princess – Trailer', coming:false }
+    ];
+
+    const videosGrid = document.getElementById('videosGrid');
+    function renderVideosGrid(){
+      videosGrid.innerHTML = '';
+      videosList.forEach(v=>{
+        const fig = document.createElement('figure');
+        fig.className = 'reel';
+        if(v.coming){
+          // placeholder "PRÓXIMAMENTE"
+          fig.innerHTML = `<div class="coming-soon"><div style="font-size:1.25rem; color:var(--accent); font-weight:700">PRÓXIMAMENTE</div><div class="small" style="margin-top:8px">${v.caption}</div></div>`;
+        } else {
+          fig.innerHTML = `
+            <video class="reel-video" src="${v.file}" poster="${v.poster}" muted playsinline preload="metadata"></video>
+            <div class="reel-caption">${v.caption}</div>
+            <div class="reel-controls">
+              <button class="btn play">⏯</button>
+              <button class="btn mute">🔈</button>
+              <input class="vol" type="range" min="0" max="1" step="0.05" value="0" />
+              <button class="btn fullscreen">⛶</button>
+            </div>
+          `;
+        }
+        videosGrid.appendChild(fig);
+      });
+
+      // append logo cell (9)
+      const logoCell = document.createElement('figure');
+      logoCell.className = 'reel logo-cell';
+      logoCell.innerHTML = `<img src="img/logo-parfum-abe.webp" alt="PARFUM ABE">`;
+      videosGrid.appendChild(logoCell);
+
+      // init controls logic
+      initVideoControls();
+    }
+
+    function initVideoControls(){
+      const supportsHover = window.matchMedia('(hover: hover)').matches;
+      document.querySelectorAll('.reel').forEach(card=>{
+        const video = card.querySelector('video');
+        if(!video) return; // placeholder or logo
+        const playBtn = card.querySelector('.btn.play');
+        const muteBtn = card.querySelector('.btn.mute');
+        const vol = card.querySelector('.vol');
+        const fsBtn = card.querySelector('.btn.fullscreen');
+
+        // autoplay silent
+        video.addEventListener('canplay', ()=> { video.play().catch(()=>{}); }, {once:true});
+
+        // hover => unmute (desktop UX)
+        if(supportsHover){
+          card.addEventListener('mouseenter', ()=> {
+            video.muted = false;
+            if(video.volume === 0) { video.volume = 0.35; vol.value = 0.35; }
+          });
+          card.addEventListener('mouseleave', ()=> {
+            video.muted = true;
+          });
+        }
+
+        // play/pause
+        playBtn?.addEventListener('click', ()=> {
+          if(video.paused) video.play(); else video.pause();
+        });
+
+        // mute/unmute
+        muteBtn?.addEventListener('click', ()=> {
+          video.muted = !video.muted;
+        });
+
+        // volume slider
+        vol?.addEventListener('input', (e)=> {
+          const v = parseFloat(e.target.value);
+          video.volume = v;
+          video.muted = v === 0;
+        });
+
+        // fullscreen
+        fsBtn?.addEventListener('click', async ()=> {
+          try {
+            if(document.fullscreenElement) await document.exitFullscreen();
+            else await card.requestFullscreen();
+          } catch(e){}
+        });
+
+        // click in video toggles play
+        video.addEventListener('click', ()=> {
+          if(video.paused) video.play(); else video.pause();
+        });
+      });
+    }
+
+    /* ========== Inicialización ========== */
+    renderProducts();
+    renderVideosGrid();
+    updateCartUI(); // inicial
+
+    /* ========== Utilities: manejo ESC para cerrar modal y carrito ========= */
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){ closeModal(); cartDrawer.style.display='none'; }
+    });
+
+
+  </script>
+</body>
+</html>
